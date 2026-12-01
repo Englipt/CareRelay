@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://carerelay.org/schema/profile-v0.1.json",
+  "title": "CareRelay support profile",
+  "type": "object",
+  "required": ["format", "version", "person", "communication", "support", "safety", "sharing", "updatedAt"],
+  "properties": {
+    "format": { "const": "carerelay-profile" },
+    "version": { "const": "0.1" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "person": { "type": "object" },
+    "communication": { "type": "object" },
+    "support": { "type": "object" },
+    "safety": { "type": "object" },
+    "sharing": { "type": "object" }
+  },
+  "additionalProperties": false
+}

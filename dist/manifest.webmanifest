@@ -1,0 +1,34 @@
+{
+  "name": "CareRelay Support Passport",
+  "short_name": "CareRelay",
+  "description": "A private, offline-ready support and communication passport.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f7f5",
+  "theme_color": "#18392f",
+  "lang": "en",
+  "categories": ["medical", "health", "accessibility", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open support card",
+      "short_name": "Support card",
+      "url": "./#card"
+    }
+  ]
+}

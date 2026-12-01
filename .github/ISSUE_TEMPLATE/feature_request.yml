@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a change grounded in a real support need
+title: "[Proposal]: "
+labels: ["proposal"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Whose need does this address?
+      description: Explain the situation without sharing identifying or medical information.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What happens today?
+      description: Describe the current workaround or failure point.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Explain the smallest useful change and its accessibility implications.
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Project principles
+      options:
+        - label: The proposal can work without a mandatory account or network connection.
+          required: true
+        - label: The proposal does not generate medical advice.
+          required: true

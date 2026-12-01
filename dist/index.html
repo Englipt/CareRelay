@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18392f">
+  <meta name="description" content="CareRelay — a private, offline-ready support and communication passport">
+  <meta name="application-name" content="CareRelay">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <title>CareRelay — essential support information, always available</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="CareRelay home">
+      <span class="brand-mark" aria-hidden="true">CR</span>
+      <span><strong>CareRelay</strong><small>Support passport</small></span>
+    </a>
+    <div class="privacy-pill" id="connectionStatus"><span aria-hidden="true">●</span> Private on this device</div>
+    <div class="top-actions">
+      <button class="button ghost install-button" id="installButton" type="button" hidden>Install app</button>
+      <button class="button ghost" id="importButton" type="button">Import</button>
+      <button class="button ghost" id="exportButton" type="button">Download profile</button>
+      <input id="fileInput" type="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar" aria-label="Profile sections">
+      <div class="completion-card">
+        <div class="completion-ring" id="completionRing"><span id="completionValue">0%</span></div>
+        <div><strong>Readiness</strong><p id="completionHint">Start with a name</p></div>
+      </div>
+      <nav id="sectionNav">
+        <button class="nav-item active" data-section="person"><span>01</span>About me</button>
+        <button class="nav-item" data-section="communication"><span>02</span>Communication</button>
+        <button class="nav-item" data-section="support"><span>03</span>Daily support</button>
+        <button class="nav-item" data-section="safety"><span>04</span>Safety</button>
+        <button class="nav-item" data-section="sharing"><span>05</span>Sharing</button>
+      </nav>
+      <div class="sidebar-note">
+        <strong>Important</strong>
+        <p>CareRelay does not replace medical records or emergency services.</p>
+      </div>
+    </aside>
+
+    <section class="editor-panel">
+      <div class="editor-heading">
+        <div><p class="eyebrow">Support profile</p><h1 id="sectionTitle">About me</h1></div>
+        <p id="saveStatus" class="save-status" role="status">Saved on this device</p>
+      </div>
+
+      <form id="profileForm" autocomplete="off">
+        <fieldset class="form-section active" data-panel="person">
+          <legend class="sr-only">About me</legend>
+          <p class="section-intro">Start with how the person wants to be known. A diagnosis should never be the first description of a person.</p>
+          <label class="field full"><span>Preferred name <b>*</b></span><input name="person.preferredName" placeholder="For example, Max" maxlength="120" required></label>
+          <label class="field full"><span>What matters to me</span><textarea name="person.about" placeholder="Interests, strengths, important people, and what helps me feel safe…" maxlength="1000"></textarea></label>
+          <label class="field full"><span>Communication languages</span><input name="person.languages" placeholder="English; understands simple Spanish phrases" maxlength="240"></label>
+        </fieldset>
+
+        <fieldset class="form-section" data-panel="communication">
+          <legend class="sr-only">Communication</legend>
+          <p class="section-intro">Describe observable signals. Avoid guessing what the person intends.</p>
+          <label class="field full"><span>How I communicate</span><textarea name="communication.methods" placeholder="Speech, gestures, eye gaze, cards, an AAC app, writing…"></textarea></label>
+          <div class="two-columns">
+            <label class="field"><span>How I show “yes”</span><textarea name="communication.yesSignal" placeholder="For example: I look up"></textarea></label>
+            <label class="field"><span>How I show “no”</span><textarea name="communication.noSignal" placeholder="For example: I turn to the left"></textarea></label>
+          </div>
+          <label class="field full"><span>How to notice pain or discomfort</span><textarea name="communication.painSignals" placeholder="Specific movements, sounds, or changes in behaviour…"></textarea></label>
+          <label class="field full"><span>How to give me time and help me understand</span><textarea name="communication.processing" placeholder="One instruction at a time; wait 10 seconds; show the object…"></textarea></label>
+        </fieldset>
+
+        <fieldset class="form-section" data-panel="support">
+          <legend class="sr-only">Daily support</legend>
+          <p class="section-intro">Record the practical details that are often known only by family and regular supporters.</p>
+          <label class="field full"><span>Important parts of my routine</span><textarea name="support.routine" placeholder="Mornings, transitions, sleep, and familiar sequences…"></textarea></label>
+          <label class="field full"><span>Mobility and positioning</span><textarea name="support.mobility" placeholder="What support is needed; how to use a chair, lift, or positioning aids…"></textarea></label>
+          <label class="field full"><span>Food and drink</span><textarea name="support.food" placeholder="Preferences, texture, positioning, and assistance — confirmed information only"></textarea></label>
+          <div class="two-columns">
+            <label class="field"><span>What helps me feel safe</span><textarea name="support.calming" placeholder="Quiet, headphones, familiar music…"></textarea></label>
+            <label class="field"><span>What to avoid</span><textarea name="support.avoid" placeholder="Touch, bright light, unexpected changes…"></textarea></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section" data-panel="safety">
+          <legend class="sr-only">Safety</legend>
+          <div class="callout"><strong>Record, do not interpret.</strong> Copy medication and action details only from a confirmed prescription or support plan.</div>
+          <label class="field full danger-field"><span>Allergies and critical risks</span><textarea name="safety.allergies" placeholder="If there are no known allergies, say so explicitly"></textarea></label>
+          <label class="field full"><span>Where to find the current medication list</span><textarea name="safety.medicationNote" placeholder="Do not copy doses from memory. Include the source and review date."></textarea></label>
+          <label class="field full"><span>Confirmed emergency plan</span><textarea name="safety.emergencyPlan" placeholder="Observable sign → specific action → when to call emergency services"></textarea></label>
+          <label class="field full"><span>Equipment and support tools</span><textarea name="safety.equipment" placeholder="Where they are; what must stay nearby; who knows how to use them"></textarea></label>
+          <div class="two-columns">
+            <label class="field"><span>Primary contact</span><textarea name="safety.primaryContact" placeholder="Name, role, phone"></textarea></label>
+            <label class="field"><span>Backup contact</span><textarea name="safety.secondaryContact" placeholder="Name, role, phone"></textarea></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section" data-panel="sharing">
+          <legend class="sr-only">Sharing and consent</legend>
+          <p class="section-intro">Record who keeps this profile current and how the person participates in decisions about sharing it.</p>
+          <label class="field full"><span>Who keeps this profile up to date</span><input name="sharing.owner" placeholder="The person, a family member, legal representative…"></label>
+          <label class="field full"><span>Next review date</span><input name="sharing.reviewDate" type="date"></label>
+          <label class="field full"><span>Consent and sharing limits</span><textarea name="sharing.consentNote" placeholder="Who may see this profile, and in which situations"></textarea></label>
+          <div class="finish-card">
+            <div><p class="eyebrow">Next step</p><h2>Review the card with the person</h2><p>Whenever possible, each statement should be confirmed by the person or by people who understand their communication well.</p></div>
+            <button type="button" class="button primary" id="showEmergency">Open the card</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="editor-footer">
+        <button type="button" class="button ghost" id="previousButton">Back</button>
+        <button type="button" class="button primary" id="nextButton">Continue</button>
+      </div>
+    </section>
+
+    <aside class="preview-panel" aria-label="Emergency card preview">
+      <div class="preview-toolbar"><div><p class="eyebrow">Live preview</p><h2>Quick card</h2></div><button id="printButton" class="icon-button" type="button" aria-label="Print the card">Print</button></div>
+      <article class="passport" id="passportPreview">
+        <div class="passport-header"><p>Please read before supporting me</p><span>CareRelay</span></div>
+        <h2 id="previewName">Person's name</h2>
+        <p class="passport-about" id="previewAbout">A short introduction will appear here.</p>
+        <section><h3>How I communicate</h3><p id="previewMethods">Not completed yet</p></section>
+        <div class="signal-grid"><div><span>YES</span><p id="previewYes">—</p></div><div><span>NO</span><p id="previewNo">—</p></div></div>
+        <section class="alert-section"><h3>Safety</h3><p id="previewSafety">Not completed yet</p></section>
+        <section><h3>What helps</h3><p id="previewCalming">Not completed yet</p></section>
+        <footer><span id="previewUpdated">Not reviewed</span><strong id="previewContact">No contact added</strong></footer>
+      </article>
+      <p class="preview-note">The card shows only essential information. The full profile stays in this app or in an exported file.</p>
+    </aside>
+  </main>
+
+  <dialog id="emergencyDialog">
+    <div class="dialog-actions"><button class="button ghost" id="dialogPrint" type="button">Print</button><button class="icon-button" id="closeDialog" type="button" aria-label="Close">Close</button></div>
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
