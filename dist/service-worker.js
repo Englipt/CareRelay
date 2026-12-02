@@ -1,4 +1,4 @@
-const CACHE_NAME = "carerelay-v3";
+const CACHE_NAME = "carerelay-v4";
 const APP_SHELL = [
   "./",
   "./index.html",

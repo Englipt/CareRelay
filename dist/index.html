@@ -23,8 +23,8 @@
     <div class="privacy-pill" id="connectionStatus"><span aria-hidden="true">●</span> Private on this device</div>
     <div class="top-actions">
       <button class="button ghost install-button" id="installButton" type="button" hidden>Install app</button>
-      <button class="button ghost" id="importButton" type="button">Import</button>
-      <button class="button ghost" id="exportButton" type="button">Download profile</button>
+      <button class="button ghost" id="demoButton" type="button">Try demo</button>
+      <button class="button ghost" id="dataButton" type="button">Manage data</button>
       <input id="fileInput" type="file" accept="application/json,.json" hidden>
     </div>
   </header>
@@ -36,11 +36,11 @@
         <div><strong>Readiness</strong><p id="completionHint">Start with a name</p></div>
       </div>
       <nav id="sectionNav">
-        <button class="nav-item active" data-section="person"><span>01</span>About me</button>
-        <button class="nav-item" data-section="communication"><span>02</span>Communication</button>
-        <button class="nav-item" data-section="support"><span>03</span>Daily support</button>
-        <button class="nav-item" data-section="safety"><span>04</span>Safety</button>
-        <button class="nav-item" data-section="sharing"><span>05</span>Sharing</button>
+        <button class="nav-item active" data-section="person" aria-current="step"><span aria-hidden="true">01</span>About me</button>
+        <button class="nav-item" data-section="communication"><span aria-hidden="true">02</span>Communication</button>
+        <button class="nav-item" data-section="support"><span aria-hidden="true">03</span>Daily support</button>
+        <button class="nav-item" data-section="safety"><span aria-hidden="true">04</span>Safety</button>
+        <button class="nav-item" data-section="sharing"><span aria-hidden="true">05</span>Sharing</button>
       </nav>
       <div class="sidebar-note">
         <strong>Important</strong>
@@ -138,6 +138,21 @@
   <dialog id="emergencyDialog">
     <div class="dialog-actions"><button class="button ghost" id="dialogPrint" type="button">Print</button><button class="icon-button" id="closeDialog" type="button" aria-label="Close">Close</button></div>
     <div id="dialogContent"></div>
+  </dialog>
+
+  <dialog id="dataDialog" class="data-dialog" aria-labelledby="dataDialogTitle">
+    <div class="data-dialog-heading">
+      <div><p class="eyebrow">Local data</p><h2 id="dataDialogTitle">Manage this profile</h2></div>
+      <button class="icon-button" id="closeDataDialog" type="button" aria-label="Close data management">Close</button>
+    </div>
+    <p class="data-intro">CareRelay stores this profile only in this browser. Download a backup before clearing browser data or moving to another device.</p>
+    <div class="data-grid">
+      <button type="button" class="data-action" id="importButton"><strong>Import a profile</strong><span>Choose a CareRelay JSON file and validate it before saving.</span></button>
+      <button type="button" class="data-action" id="exportButton"><strong>Download a backup</strong><span>Save a portable, human-readable JSON copy.</span></button>
+      <button type="button" class="data-action" id="loadDemoButton"><strong>Load fictional demo</strong><span>Explore a complete example containing no real personal information.</span></button>
+      <button type="button" class="data-action danger" id="clearDataButton"><strong>Clear data on this device</strong><span>Permanently remove the current browser profile.</span></button>
+    </div>
+    <div class="data-message" id="dataMessage" role="alert" hidden></div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

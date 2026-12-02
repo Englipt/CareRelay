@@ -27,6 +27,15 @@
   const toast = document.getElementById("toast");
   const fileInput = document.getElementById("fileInput");
   const dialog = document.getElementById("emergencyDialog");
+  const dataDialog = document.getElementById("dataDialog");
+  const dataMessage = document.getElementById("dataMessage");
+  const profileFields = {
+    person: { preferredName: 120, about: 1000, languages: 240 },
+    communication: { methods: 1200, yesSignal: 500, noSignal: 500, painSignals: 1200, processing: 1200 },
+    support: { routine: 2000, mobility: 1200, food: 1200, calming: 1200, avoid: 1200 },
+    safety: { allergies: 1200, medicationNote: 2000, emergencyPlan: 2400, equipment: 1200, primaryContact: 500, secondaryContact: 500 },
+    sharing: { owner: 240, reviewDate: 10, consentNote: 1000 }
+  };
   let currentSection = 0;
   let saveTimer;
   let profile = loadProfile();
@@ -34,14 +43,91 @@
   function loadProfile() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return isProfile(saved) ? { ...emptyProfile(), ...saved } : emptyProfile();
+      return validateProfile(saved).valid ? mergeProfile(saved) : emptyProfile();
     } catch (_) {
       return emptyProfile();
     }
   }
 
-  function isProfile(value) {
-    return value && value.format === "carerelay-profile" && value.version === "0.1" && value.person && value.communication && value.support && value.safety && value.sharing;
+  function mergeProfile(value) {
+    const base = emptyProfile();
+    Object.keys(profileFields).forEach((group) => { base[group] = { ...base[group], ...value[group] }; });
+    base.updatedAt = value.updatedAt;
+    return base;
+  }
+
+  function validateProfile(value) {
+    const errors = [];
+    if (!value || typeof value !== "object" || Array.isArray(value)) return { valid: false, errors: ["The file must contain one JSON object."] };
+    if (value.format !== "carerelay-profile") errors.push("The format must be carerelay-profile.");
+    if (value.version !== "0.1") errors.push("Only CareRelay profile version 0.1 is supported.");
+    if (typeof value.updatedAt !== "string" || Number.isNaN(Date.parse(value.updatedAt))) errors.push("updatedAt must be a valid date and time.");
+
+    const allowedRoot = new Set(["format", "version", "updatedAt", ...Object.keys(profileFields)]);
+    Object.keys(value).filter((key) => !allowedRoot.has(key)).forEach((key) => errors.push(`Unexpected top-level field: ${key}.`));
+
+    Object.entries(profileFields).forEach(([group, fields]) => {
+      const section = value[group];
+      if (!section || typeof section !== "object" || Array.isArray(section)) {
+        errors.push(`${group} must be an object.`);
+        return;
+      }
+      Object.keys(section).filter((key) => !(key in fields)).forEach((key) => errors.push(`Unexpected field: ${group}.${key}.`));
+      Object.entries(fields).forEach(([field, maxLength]) => {
+        if (!(field in section)) return;
+        if (typeof section[field] !== "string") errors.push(`${group}.${field} must be text.`);
+        else if (section[field].length > maxLength) errors.push(`${group}.${field} is longer than ${maxLength} characters.`);
+      });
+    });
+
+    if (value.sharing && typeof value.sharing.reviewDate === "string" && value.sharing.reviewDate && !/^\d{4}-\d{2}-\d{2}$/.test(value.sharing.reviewDate)) {
+      errors.push("sharing.reviewDate must use YYYY-MM-DD format.");
+    }
+    return { valid: errors.length === 0, errors };
+  }
+
+  function demoProfile() {
+    return {
+      format: "carerelay-profile",
+      version: "0.1",
+      updatedAt: new Date().toISOString(),
+      person: {
+        preferredName: "Maya (fictional demo)",
+        about: "I enjoy train videos, quiet drawing, and knowing what will happen next. Please speak to me directly and give me time to respond.",
+        languages: "English; understands familiar Makaton signs"
+      },
+      communication: {
+        methods: "I use short spoken phrases, gestures, and a communication board. Offer the board when speech becomes difficult.",
+        yesSignal: "I look up and tap YES.",
+        noSignal: "I turn my head left and tap NO.",
+        painSignals: "I may become very still, press my hand against the painful area, or repeat the word ‘home’.",
+        processing: "Use one short sentence at a time, show choices visually, and wait at least ten seconds for a response."
+      },
+      support: {
+        routine: "Tell me about changes before they happen. A written first/then list helps with transitions.",
+        mobility: "I walk independently. Offer an arm only after asking; unexpected touch can startle me.",
+        food: "Offer drinks in a clear cup. This demo does not contain clinical diet instructions.",
+        calming: "Reduce speech and background noise. Offer headphones and a quiet space. Stay nearby without asking repeated questions.",
+        avoid: "Do not touch me without warning, crowd the doorway, or interpret delayed speech as refusal."
+      },
+      safety: {
+        allergies: "No allergy information is included in this fictional demo.",
+        medicationNote: "See the current confirmed medication record. Never use this fictional profile for care decisions.",
+        emergencyPlan: "If Maya cannot respond and there is immediate danger, follow local emergency procedures. This is demonstration text only.",
+        equipment: "Communication board and headphones should stay within reach.",
+        primaryContact: "Alex — sibling (fictional demo; no contact details)",
+        secondaryContact: "Support coordinator (fictional demo; no contact details)"
+      },
+      sharing: {
+        owner: "Maya and her support circle (fictional demo)",
+        reviewDate: "",
+        consentNote: "Share the quick card only with people providing direct support. This statement is fictional demonstration content."
+      }
+    };
+  }
+
+  function profileHasContent() {
+    return Object.keys(profileFields).some((group) => Object.values(profile[group]).some((item) => String(item || "").trim()));
   }
 
   function getPath(target, path) {
@@ -119,7 +205,12 @@
     currentSection = Math.max(0, Math.min(sections.length - 1, index));
     const active = sections[currentSection];
     document.querySelectorAll(".form-section").forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === active));
-    document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.section === active));
+    document.querySelectorAll(".nav-item").forEach((item) => {
+      const isActive = item.dataset.section === active;
+      item.classList.toggle("active", isActive);
+      if (isActive) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
     document.getElementById("sectionTitle").textContent = titles[active];
     document.getElementById("previousButton").style.visibility = currentSection === 0 ? "hidden" : "visible";
     document.getElementById("nextButton").textContent = currentSection === sections.length - 1 ? "Open the card" : "Continue";
@@ -140,17 +231,43 @@
 
   async function importProfile(file) {
     try {
+      if (file.size > 512 * 1024) throw new Error("The selected file is larger than 512 KB.");
       const incoming = JSON.parse(await file.text());
-      if (!isProfile(incoming)) throw new Error("unsupported");
-      profile = { ...emptyProfile(), ...incoming };
+      const validation = validateProfile(incoming);
+      if (!validation.valid) throw new Error(validation.errors.slice(0, 4).join(" "));
+      profile = mergeProfile(incoming);
       saveProfile();
       populateForm();
+      dataMessage.hidden = true;
+      dataDialog.close();
       showToast("Profile imported");
-    } catch (_) {
-      showToast("This profile could not be imported");
+    } catch (error) {
+      dataMessage.textContent = `This profile was not imported. ${error instanceof SyntaxError ? "The file is not valid JSON." : error.message}`;
+      dataMessage.hidden = false;
+      if (!dataDialog.open) dataDialog.showModal();
     } finally {
       fileInput.value = "";
     }
+  }
+
+  function loadDemo() {
+    if (profileHasContent() && !window.confirm("Replace the current browser profile with fictional demo data? Download a backup first if needed.")) return;
+    profile = demoProfile();
+    saveProfile();
+    populateForm();
+    showSection(0);
+    if (dataDialog.open) dataDialog.close();
+    showToast("Fictional demo loaded");
+  }
+
+  function clearProfile() {
+    if (!window.confirm("Permanently clear the current CareRelay profile from this browser? This cannot be undone.")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    profile = emptyProfile();
+    populateForm();
+    showSection(0);
+    dataDialog.close();
+    showToast("Local profile cleared");
   }
 
   function openEmergency() {
@@ -226,6 +343,12 @@
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   document.getElementById("exportButton").addEventListener("click", downloadProfile);
   document.getElementById("importButton").addEventListener("click", () => fileInput.click());
+  document.getElementById("demoButton").addEventListener("click", loadDemo);
+  document.getElementById("loadDemoButton").addEventListener("click", loadDemo);
+  document.getElementById("clearDataButton").addEventListener("click", clearProfile);
+  document.getElementById("dataButton").addEventListener("click", () => { dataMessage.hidden = true; dataDialog.showModal(); });
+  document.getElementById("closeDataDialog").addEventListener("click", () => dataDialog.close());
+  dataDialog.addEventListener("click", (event) => { if (event.target === dataDialog) dataDialog.close(); });
   fileInput.addEventListener("change", () => fileInput.files[0] && importProfile(fileInput.files[0]));
   window.addEventListener("beforeunload", saveProfile);
 

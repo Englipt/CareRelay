@@ -6,9 +6,9 @@ The current MVP runs entirely on the user's device. After the first visit it can
 
 ## Live app
 
-[Open CareRelay](https://carerelay-care-passport.effortlesslorikeet5.chatgpt.site)
+[Open the public CareRelay app](https://englipt.github.io/CareRelay/)
 
-The hosted preview currently requires ChatGPT sign-in. The application itself does not require an account and can be deployed on any static host.
+No account is required. The application can also be deployed on any static host.
 
 ## Why CareRelay exists
 
@@ -49,9 +49,8 @@ Please do not include real personal, medical, or contact information in issues, 
 
 ## Status
 
-Early prototype. Do not rely on CareRelay as the only source of emergency or clinical information. Offline availability depends on completing one successful online load on each device.
+Public MVP. Do not rely on CareRelay as the only source of emergency or clinical information. Offline availability depends on completing one successful online load on each device. See [ROADMAP.md](ROADMAP.md) for the next milestones.
 
 ## License
 
 MIT
-
