@@ -10,14 +10,24 @@ CareRelay is developed in small, reviewable releases. Priorities are shaped by a
 - Clear local-data backup and deletion controls
 - Keyboard and screen-reader review of primary flows
 
+## v0.3 — controlled sharing and reliability
+
+- Explicit last-reviewed and next-review status
+- Review warnings for missing, due-soon, and overdue profiles
+- User-selected standalone HTML sharing copies with no server upload
+- Backward-compatible migration from profile format 0.1 to 0.2
+- Honest offline-ready status after service-worker activation
+- Dependency-free tests for migrations, validation, review state, and redaction
+
 ## Next
 
 - Automated browser tests for editing, import/export, printing, and offline reload
-- Versioned profile migrations and compatibility documentation
-- User-controlled redacted views for different support situations
+- Compatibility documentation and reusable conformance fixtures
+- Multiple named sharing presets for different support situations
 - Translation architecture and community-reviewed language packs
 - Co-design feedback from disabled people, AAC users, families, and support workers
 
 ## Boundaries
 
 CareRelay will not infer diagnoses, recommend treatment, or silently send profile data to a server. New features must preserve a useful offline, accountless core.
+

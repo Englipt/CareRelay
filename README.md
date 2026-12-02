@@ -31,6 +31,9 @@ CareRelay is designed to preserve the person's voice and agency. A profile descr
 - provides focused everyday, caregiver, and emergency views;
 - imports and exports a versioned, human-readable JSON profile;
 - validates imported files and explains errors before replacing local data;
+- migrates supported older profiles to the current version without discarding content;
+- tracks when the profile was reviewed and warns when the next review is due;
+- creates a user-selected, standalone sharing copy without uploading profile data;
 - supports printing, local backup, and explicit permanent deletion;
 - includes a fictional demo profile so the public app contains no real care data.
 
@@ -87,6 +90,8 @@ The draft JSON Schema lives at `schema/carerelay-profile.schema.json`. The forma
 
 Profiles use a versioned, plain JSON format and can be exported from the app at any time. The schema is designed to evolve through co-design rather than assume that one template fits every person or care setting.
 
+Profile migration, validation, review-state, and redacted sharing logic have dependency-free Node tests in `test/profile-utils.test.js`. Run them with `node test/profile-utils.test.js`.
+
 ## Contributing
 
 CareRelay is at an early stage. Feedback from AAC users, disabled people, family caregivers, support workers, educators, clinicians, accessibility specialists, and developers is especially valuable. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
@@ -95,7 +100,7 @@ Please do not include real personal, medical, or contact information in issues, 
 
 ## Status
 
-Public MVP. Do not rely on CareRelay as the only source of emergency or clinical information. Offline availability depends on completing one successful online load on each device. See [ROADMAP.md](ROADMAP.md) for the next milestones.
+Public v0.3 MVP. Do not rely on CareRelay as the only source of emergency or clinical information. Offline availability depends on completing one successful online load on each device. See [ROADMAP.md](ROADMAP.md) for the next milestones.
 
 ## License
 

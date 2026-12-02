@@ -1,18 +1,68 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://carerelay.org/schema/profile-v0.1.json",
+  "$id": "https://carerelay.org/schema/profile-v0.2.json",
   "title": "CareRelay support profile",
   "type": "object",
   "required": ["format", "version", "person", "communication", "support", "safety", "sharing", "updatedAt"],
   "properties": {
     "format": { "const": "carerelay-profile" },
-    "version": { "const": "0.1" },
+    "version": { "const": "0.2" },
     "updatedAt": { "type": "string", "format": "date-time" },
-    "person": { "type": "object" },
-    "communication": { "type": "object" },
-    "support": { "type": "object" },
-    "safety": { "type": "object" },
-    "sharing": { "type": "object" }
+    "person": {
+      "type": "object",
+      "required": ["preferredName"],
+      "properties": {
+        "preferredName": { "type": "string", "maxLength": 120 },
+        "about": { "type": "string", "maxLength": 1000 },
+        "languages": { "type": "string", "maxLength": 240 }
+      },
+      "additionalProperties": false
+    },
+    "communication": {
+      "type": "object",
+      "properties": {
+        "methods": { "type": "string", "maxLength": 1200 },
+        "yesSignal": { "type": "string", "maxLength": 500 },
+        "noSignal": { "type": "string", "maxLength": 500 },
+        "painSignals": { "type": "string", "maxLength": 1200 },
+        "processing": { "type": "string", "maxLength": 1200 }
+      },
+      "additionalProperties": false
+    },
+    "support": {
+      "type": "object",
+      "properties": {
+        "routine": { "type": "string", "maxLength": 2000 },
+        "mobility": { "type": "string", "maxLength": 1200 },
+        "food": { "type": "string", "maxLength": 1200 },
+        "calming": { "type": "string", "maxLength": 1200 },
+        "avoid": { "type": "string", "maxLength": 1200 }
+      },
+      "additionalProperties": false
+    },
+    "safety": {
+      "type": "object",
+      "properties": {
+        "allergies": { "type": "string", "maxLength": 1200 },
+        "medicationNote": { "type": "string", "maxLength": 2000 },
+        "emergencyPlan": { "type": "string", "maxLength": 2400 },
+        "equipment": { "type": "string", "maxLength": 1200 },
+        "primaryContact": { "type": "string", "maxLength": 500 },
+        "secondaryContact": { "type": "string", "maxLength": 500 }
+      },
+      "additionalProperties": false
+    },
+    "sharing": {
+      "type": "object",
+      "properties": {
+        "owner": { "type": "string", "maxLength": 240 },
+        "reviewDate": { "type": "string", "format": "date" },
+        "lastReviewedAt": { "type": "string", "format": "date" },
+        "consentNote": { "type": "string", "maxLength": 1000 }
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }
+

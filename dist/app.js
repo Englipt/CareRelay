@@ -1,6 +1,10 @@
 (function () {
   "use strict";
 
+  const {
+    CURRENT_VERSION, profileFields, emptyProfile, mergeProfile, validateProfile,
+    dateOnly, getReviewState, formatDate, buildShareDocument
+  } = window.CareRelayProfile;
   const STORAGE_KEY = "carerelay.profile.v0.1";
   const sections = ["person", "communication", "support", "safety", "sharing"];
   const titles = {
@@ -11,33 +15,17 @@
     sharing: "Sharing and consent"
   };
 
-  const emptyProfile = () => ({
-    format: "carerelay-profile",
-    version: "0.1",
-    updatedAt: new Date().toISOString(),
-    person: { preferredName: "", about: "", languages: "" },
-    communication: { methods: "", yesSignal: "", noSignal: "", painSignals: "", processing: "" },
-    support: { routine: "", mobility: "", food: "", calming: "", avoid: "" },
-    safety: { allergies: "", medicationNote: "", emergencyPlan: "", equipment: "", primaryContact: "", secondaryContact: "" },
-    sharing: { owner: "", reviewDate: "", consentNote: "" }
-  });
-
   const form = document.getElementById("profileForm");
   const saveStatus = document.getElementById("saveStatus");
   const toast = document.getElementById("toast");
   const fileInput = document.getElementById("fileInput");
   const dialog = document.getElementById("emergencyDialog");
   const dataDialog = document.getElementById("dataDialog");
+  const shareDialog = document.getElementById("shareDialog");
   const dataMessage = document.getElementById("dataMessage");
-  const profileFields = {
-    person: { preferredName: 120, about: 1000, languages: 240 },
-    communication: { methods: 1200, yesSignal: 500, noSignal: 500, painSignals: 1200, processing: 1200 },
-    support: { routine: 2000, mobility: 1200, food: 1200, calming: 1200, avoid: 1200 },
-    safety: { allergies: 1200, medicationNote: 2000, emergencyPlan: 2400, equipment: 1200, primaryContact: 500, secondaryContact: 500 },
-    sharing: { owner: 240, reviewDate: 10, consentNote: 1000 }
-  };
   let currentSection = 0;
   let saveTimer;
+  let offlineReady = false;
   let profile = loadProfile();
 
   function loadProfile() {
@@ -49,47 +37,10 @@
     }
   }
 
-  function mergeProfile(value) {
-    const base = emptyProfile();
-    Object.keys(profileFields).forEach((group) => { base[group] = { ...base[group], ...value[group] }; });
-    base.updatedAt = value.updatedAt;
-    return base;
-  }
-
-  function validateProfile(value) {
-    const errors = [];
-    if (!value || typeof value !== "object" || Array.isArray(value)) return { valid: false, errors: ["The file must contain one JSON object."] };
-    if (value.format !== "carerelay-profile") errors.push("The format must be carerelay-profile.");
-    if (value.version !== "0.1") errors.push("Only CareRelay profile version 0.1 is supported.");
-    if (typeof value.updatedAt !== "string" || Number.isNaN(Date.parse(value.updatedAt))) errors.push("updatedAt must be a valid date and time.");
-
-    const allowedRoot = new Set(["format", "version", "updatedAt", ...Object.keys(profileFields)]);
-    Object.keys(value).filter((key) => !allowedRoot.has(key)).forEach((key) => errors.push(`Unexpected top-level field: ${key}.`));
-
-    Object.entries(profileFields).forEach(([group, fields]) => {
-      const section = value[group];
-      if (!section || typeof section !== "object" || Array.isArray(section)) {
-        errors.push(`${group} must be an object.`);
-        return;
-      }
-      Object.keys(section).filter((key) => !(key in fields)).forEach((key) => errors.push(`Unexpected field: ${group}.${key}.`));
-      Object.entries(fields).forEach(([field, maxLength]) => {
-        if (!(field in section)) return;
-        if (typeof section[field] !== "string") errors.push(`${group}.${field} must be text.`);
-        else if (section[field].length > maxLength) errors.push(`${group}.${field} is longer than ${maxLength} characters.`);
-      });
-    });
-
-    if (value.sharing && typeof value.sharing.reviewDate === "string" && value.sharing.reviewDate && !/^\d{4}-\d{2}-\d{2}$/.test(value.sharing.reviewDate)) {
-      errors.push("sharing.reviewDate must use YYYY-MM-DD format.");
-    }
-    return { valid: errors.length === 0, errors };
-  }
-
   function demoProfile() {
     return {
       format: "carerelay-profile",
-      version: "0.1",
+      version: CURRENT_VERSION,
       updatedAt: new Date().toISOString(),
       person: {
         preferredName: "Maya (fictional demo)",
@@ -121,6 +72,7 @@
       sharing: {
         owner: "Maya and her support circle (fictional demo)",
         reviewDate: "",
+        lastReviewedAt: "",
         consentNote: "Share the quick card only with people providing direct support. This statement is fictional demonstration content."
       }
     };
@@ -178,7 +130,13 @@
     document.getElementById("previewSafety").textContent = safety || "Not completed yet";
     document.getElementById("previewCalming").textContent = value("support.calming");
     document.getElementById("previewContact").textContent = value("safety.primaryContact", "No contact added");
-    document.getElementById("previewUpdated").textContent = "Updated: " + new Date(profile.updatedAt).toLocaleDateString("en-GB");
+    const reviewState = getReviewState(profile);
+    document.getElementById("previewUpdated").textContent = profile.sharing.lastReviewedAt
+      ? `Reviewed: ${formatDate(profile.sharing.lastReviewedAt)}`
+      : "Not yet reviewed";
+    document.getElementById("reviewPanel").dataset.state = reviewState.key;
+    document.getElementById("reviewLabel").textContent = reviewState.label;
+    document.getElementById("reviewDetail").textContent = reviewState.detail;
     renderCompletion();
   }
 
@@ -186,7 +144,7 @@
     const importantPaths = [
       "person.preferredName", "communication.methods", "communication.yesSignal", "communication.noSignal",
       "communication.painSignals", "support.calming", "support.avoid", "safety.allergies",
-      "safety.emergencyPlan", "safety.primaryContact", "sharing.owner", "sharing.reviewDate"
+      "safety.emergencyPlan", "safety.primaryContact", "sharing.owner", "sharing.lastReviewedAt"
     ];
     const filled = importantPaths.filter((path) => String(getPath(profile, path) || "").trim()).length;
     const percent = Math.round((filled / importantPaths.length) * 100);
@@ -219,6 +177,7 @@
 
   function downloadProfile() {
     saveProfile();
+    profile.version = CURRENT_VERSION;
     const safeName = (profile.person.preferredName || "profile").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
     const blob = new Blob([JSON.stringify(profile, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
@@ -277,6 +236,43 @@
     dialog.showModal();
   }
 
+  function markReviewed() {
+    profile.sharing.lastReviewedAt = dateOnly();
+    if (!profile.sharing.reviewDate) {
+      const nextReview = new Date();
+      nextReview.setMonth(nextReview.getMonth() + 6);
+      profile.sharing.reviewDate = dateOnly(nextReview);
+    }
+    profile.updatedAt = new Date().toISOString();
+    saveProfile();
+    populateForm();
+    showToast("Profile marked as reviewed today");
+  }
+
+  function openShareOptions() {
+    const state = getReviewState(profile);
+    if (state.key === "missing" || state.key === "overdue") showToast("Review the profile before sharing if possible");
+    shareDialog.showModal();
+  }
+
+  function downloadShareCopy() {
+    const selection = Array.from(shareDialog.querySelectorAll('input[type="checkbox"]:checked')).map((input) => input.value);
+    if (!selection.length) {
+      showToast("Choose at least one section");
+      return;
+    }
+    const html = buildShareDocument(profile, selection);
+    const safeName = (profile.person.preferredName || "profile").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `carerelay-share-${safeName || "profile"}.html`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    shareDialog.close();
+    showToast("Selected sharing copy downloaded");
+  }
+
   function showToast(message) {
     toast.textContent = message;
     toast.classList.add("show");
@@ -285,9 +281,10 @@
 
   function updateConnectionStatus() {
     const status = document.getElementById("connectionStatus");
-    status.innerHTML = navigator.onLine
-      ? '<span aria-hidden="true">●</span> Private on this device'
-      : '<span aria-hidden="true">●</span> Offline and ready';
+    const label = !navigator.onLine
+      ? (offlineReady ? "Offline and ready" : "Offline")
+      : (offlineReady ? "Private · offline ready" : "Private on this device");
+    status.innerHTML = `<span aria-hidden="true">●</span> ${label}`;
     status.classList.toggle("offline", !navigator.onLine);
   }
 
@@ -323,6 +320,9 @@
     window.addEventListener("load", async () => {
       try {
         await navigator.serviceWorker.register("service-worker.js");
+        await navigator.serviceWorker.ready;
+        offlineReady = true;
+        updateConnectionStatus();
       } catch (_) {
         showToast("Offline setup is not available in this browser");
       }
@@ -337,6 +337,8 @@
   document.getElementById("previousButton").addEventListener("click", () => showSection(currentSection - 1));
   document.getElementById("nextButton").addEventListener("click", () => currentSection === sections.length - 1 ? openEmergency() : showSection(currentSection + 1));
   document.getElementById("showEmergency").addEventListener("click", openEmergency);
+  document.getElementById("markReviewedButton").addEventListener("click", markReviewed);
+  document.getElementById("createShareCopy").addEventListener("click", openShareOptions);
   document.getElementById("printButton").addEventListener("click", () => window.print());
   document.getElementById("dialogPrint").addEventListener("click", () => window.print());
   document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
@@ -349,6 +351,10 @@
   document.getElementById("dataButton").addEventListener("click", () => { dataMessage.hidden = true; dataDialog.showModal(); });
   document.getElementById("closeDataDialog").addEventListener("click", () => dataDialog.close());
   dataDialog.addEventListener("click", (event) => { if (event.target === dataDialog) dataDialog.close(); });
+  document.getElementById("closeShareDialog").addEventListener("click", () => shareDialog.close());
+  document.getElementById("cancelShareCopy").addEventListener("click", () => shareDialog.close());
+  document.getElementById("downloadShareCopy").addEventListener("click", downloadShareCopy);
+  shareDialog.addEventListener("click", (event) => { if (event.target === shareDialog) shareDialog.close(); });
   fileInput.addEventListener("change", () => fileInput.files[0] && importProfile(fileInput.files[0]));
   window.addEventListener("beforeunload", saveProfile);
 
@@ -357,3 +363,4 @@
   updateConnectionStatus();
   if (location.hash === "#card") openEmergency();
 })();
+

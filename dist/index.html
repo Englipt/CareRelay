@@ -104,11 +104,15 @@
           <legend class="sr-only">Sharing and consent</legend>
           <p class="section-intro">Record who keeps this profile current and how the person participates in decisions about sharing it.</p>
           <label class="field full"><span>Who keeps this profile up to date</span><input name="sharing.owner" placeholder="The person, a family member, legal representative…"></label>
+          <div class="review-panel" id="reviewPanel" data-state="missing">
+            <div><p class="eyebrow">Profile review</p><h2 id="reviewLabel">Not reviewed</h2><p id="reviewDetail">Review this profile with the person before sharing it.</p></div>
+            <button type="button" class="button ghost" id="markReviewedButton">Mark reviewed today</button>
+          </div>
           <label class="field full"><span>Next review date</span><input name="sharing.reviewDate" type="date"></label>
           <label class="field full"><span>Consent and sharing limits</span><textarea name="sharing.consentNote" placeholder="Who may see this profile, and in which situations"></textarea></label>
           <div class="finish-card">
             <div><p class="eyebrow">Next step</p><h2>Review the card with the person</h2><p>Whenever possible, each statement should be confirmed by the person or by people who understand their communication well.</p></div>
-            <button type="button" class="button primary" id="showEmergency">Open the card</button>
+            <div class="finish-actions"><button type="button" class="button ghost" id="createShareCopy">Create sharing copy</button><button type="button" class="button primary" id="showEmergency">Open the card</button></div>
           </div>
         </fieldset>
       </form>
@@ -155,7 +159,28 @@
     <div class="data-message" id="dataMessage" role="alert" hidden></div>
   </dialog>
 
+  <dialog id="shareDialog" class="data-dialog share-dialog" aria-labelledby="shareDialogTitle">
+    <div class="data-dialog-heading">
+      <div><p class="eyebrow">Controlled sharing</p><h2 id="shareDialogTitle">Choose what to include</h2></div>
+      <button class="icon-button" id="closeShareDialog" type="button" aria-label="Close sharing options">Close</button>
+    </div>
+    <p class="data-intro">CareRelay will create a standalone HTML file on this device. It is not uploaded anywhere. Review the file before giving it to someone else.</p>
+    <fieldset class="share-options">
+      <legend>Sections in the sharing copy</legend>
+      <label><input type="checkbox" value="about" checked><span><strong>About me</strong><small>Introduction and what matters</small></span></label>
+      <label><input type="checkbox" value="communication" checked><span><strong>Communication</strong><small>Methods and processing time</small></span></label>
+      <label><input type="checkbox" value="signals" checked><span><strong>Yes and no signals</strong><small>Observable responses</small></span></label>
+      <label><input type="checkbox" value="support" checked><span><strong>What helps</strong><small>Calming support and things to avoid</small></span></label>
+      <label><input type="checkbox" value="safety"><span><strong>Safety details</strong><small>Allergies and confirmed emergency plan</small></span></label>
+      <label><input type="checkbox" value="contact"><span><strong>Primary contact</strong><small>May contain personal contact information</small></span></label>
+    </fieldset>
+    <div class="sharing-warning"><strong>Share deliberately.</strong> The downloaded file may contain sensitive information. CareRelay cannot revoke a copy after you send it.</div>
+    <div class="share-actions"><button class="button ghost" id="cancelShareCopy" type="button">Cancel</button><button class="button primary" id="downloadShareCopy" type="button">Download selected copy</button></div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="profile-utils.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
+
