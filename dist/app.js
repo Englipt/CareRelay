@@ -159,7 +159,7 @@
     });
   }
 
-  function showSection(index) {
+  function showSection(index, shouldScroll = true) {
     currentSection = Math.max(0, Math.min(sections.length - 1, index));
     const active = sections[currentSection];
     document.querySelectorAll(".form-section").forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === active));
@@ -172,7 +172,7 @@
     document.getElementById("sectionTitle").textContent = titles[active];
     document.getElementById("previousButton").style.visibility = currentSection === 0 ? "hidden" : "visible";
     document.getElementById("nextButton").textContent = currentSection === sections.length - 1 ? "Open the card" : "Continue";
-    document.querySelector(".editor-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (shouldScroll) document.querySelector(".editor-panel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function downloadProfile() {
@@ -359,7 +359,7 @@
   window.addEventListener("beforeunload", saveProfile);
 
   populateForm();
-  showSection(0);
+  showSection(0, false);
   updateConnectionStatus();
   if (location.hash === "#card") openEmergency();
 })();
