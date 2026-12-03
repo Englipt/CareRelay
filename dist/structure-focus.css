@@ -1,0 +1,171 @@
+/* Focus mode: one task, one canvas, one floating dock. */
+body { padding-bottom: 122px; }
+
+.topbar {
+  max-width: 1040px;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+}
+
+.top-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+.app-shell {
+  display: block;
+  max-width: 900px;
+  min-height: auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.editor-panel {
+  min-height: min(720px, calc(100vh - 180px));
+  padding: clamp(32px, 5vw, 64px) clamp(24px, 6vw, 72px) 38px;
+  border: 1px solid rgba(255,255,255,.62);
+  border-radius: 38px;
+  background: rgba(248, 252, 255, .76);
+  box-shadow: 0 34px 90px rgba(0, 9, 29, .42);
+  -webkit-backdrop-filter: blur(34px) saturate(145%);
+  backdrop-filter: blur(34px) saturate(145%);
+}
+
+.editor-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 230px);
+  align-items: end;
+  gap: 32px;
+}
+
+.editor-meta { display: grid; gap: 14px; }
+.editor-meta .save-status { justify-self: end; }
+.editor-meta .completion-card {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(29, 59, 96, .14);
+  border-radius: 18px;
+  background: rgba(255,255,255,.48);
+}
+.editor-meta .completion-card > div:last-child { padding-top: 6px; }
+.editor-meta .completion-card p { margin-right: 36px; }
+
+.sidebar {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: 22px;
+  width: min(720px, calc(100vw - 28px));
+  min-height: 0;
+  padding: 9px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255,255,255,.68);
+  border-radius: 28px;
+  background: rgba(234, 244, 250, .76);
+  box-shadow: 0 22px 60px rgba(0, 10, 34, .42);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  backdrop-filter: blur(28px) saturate(155%);
+}
+
+#sectionNav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.nav-item {
+  min-height: 66px;
+  padding: 8px 6px;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 4px;
+  border-radius: 20px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.nav-item span { width: 31px; height: 31px; }
+.sidebar-note { display: none; }
+
+.preview-panel { display: none; }
+
+.persistent-safety-note {
+  margin: 28px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  color: #53647b;
+  background: rgba(225, 235, 243, .56);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.persistent-safety-note strong { color: #263b5b; }
+
+.editor-footer { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  body { padding-bottom: 104px; }
+  .topbar {
+    grid-template-columns: 1fr auto;
+    max-width: none;
+    padding: 10px 12px;
+  }
+  .privacy-pill {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .top-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    max-width: 192px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .top-actions .button { min-height: 38px; padding: 7px 9px; font-size: 12px; }
+  .top-actions #viewCardButton { grid-column: 1 / -1; }
+  .app-shell { max-width: none; }
+  .editor-panel {
+    min-height: calc(100vh - 150px);
+    padding: 30px 18px 26px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .editor-heading { grid-template-columns: 1fr; gap: 18px; }
+  .editor-meta { grid-template-columns: auto 1fr; align-items: center; }
+  .editor-meta .save-status { justify-self: start; }
+  .editor-meta .completion-card { padding: 10px 12px; }
+  .editor-meta .completion-card > div:last-child { display: none; }
+  .editor-meta .completion-ring { margin: 0; }
+  .sidebar {
+    top: auto;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    padding: 7px;
+    border-radius: 23px;
+  }
+  #sectionNav { overflow: visible; }
+  .nav-item {
+    width: auto;
+    min-height: 58px;
+    padding: 6px 3px;
+    font-size: 10px;
+  }
+  .nav-item span { width: 27px; height: 27px; }
+  .persistent-safety-note { font-size: 13px; }
+}
+
+@media (max-width: 430px) {
+  .brand small { display: none; }
+  .brand-mark { width: 40px; height: 40px; }
+  .top-actions { max-width: 168px; }
+  .nav-item { font-size: 9px; }
+}
+
+@media print {
+  body { padding-bottom: 0; }
+  .sidebar { display: none; }
+}
+

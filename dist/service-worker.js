@@ -1,9 +1,10 @@
-const CACHE_NAME = "carerelay-v6";
+const CACHE_NAME = "carerelay-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./theme-glass.css",
+  "./structure-focus.css",
   "./profile-utils.js",
   "./app.js",
   "./manifest.webmanifest",

@@ -337,6 +337,7 @@
   document.getElementById("previousButton").addEventListener("click", () => showSection(currentSection - 1));
   document.getElementById("nextButton").addEventListener("click", () => currentSection === sections.length - 1 ? openEmergency() : showSection(currentSection + 1));
   document.getElementById("showEmergency").addEventListener("click", openEmergency);
+  document.getElementById("viewCardButton").addEventListener("click", openEmergency);
   document.getElementById("markReviewedButton").addEventListener("click", markReviewed);
   document.getElementById("createShareCopy").addEventListener("click", openShareOptions);
   document.getElementById("printButton").addEventListener("click", () => window.print());
