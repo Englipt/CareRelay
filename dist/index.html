@@ -142,9 +142,13 @@
     </aside>
   </main>
 
-  <dialog id="emergencyDialog">
-    <div class="dialog-actions"><button class="button ghost" id="dialogPrint" type="button">Print</button><button class="icon-button" id="closeDialog" type="button" aria-label="Close">Close</button></div>
+  <dialog id="emergencyDialog" aria-labelledby="cardDialogTitle">
+    <div class="card-dialog-heading">
+      <div><p class="eyebrow">Care pass</p><h2 id="cardDialogTitle">Essential support at a glance</h2></div>
+      <button class="card-dialog-close" id="closeDialog" type="button" aria-label="Close card">×</button>
+    </div>
     <div id="dialogContent"></div>
+    <div class="card-dialog-footer"><span>Private · stored on this device</span><button class="button primary" id="dialogPrint" type="button">Print or save PDF</button></div>
   </dialog>
 
   <dialog id="dataDialog" class="data-dialog" aria-labelledby="dataDialogTitle">

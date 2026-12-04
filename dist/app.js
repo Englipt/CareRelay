@@ -230,9 +230,30 @@
   }
 
   function openEmergency() {
+    const dialogContent = document.getElementById("dialogContent");
+    const printButton = document.getElementById("dialogPrint");
+    const hasName = Boolean(profile.person.preferredName.trim());
+
+    dialog.classList.toggle("is-empty", !hasName);
+    printButton.hidden = !hasName;
+
+    if (!hasName) {
+      const emptyState = document.createElement("div");
+      emptyState.className = "card-empty-state";
+      emptyState.innerHTML = '<span class="card-empty-icon" aria-hidden="true">CR</span><p class="eyebrow">Not ready yet</p><h3>Add a preferred name first</h3><p>The care pass only appears when it can identify the person it supports. Add the basics, then come back for a clean, printable card.</p><button class="button primary" type="button">Add the basics</button>';
+      emptyState.querySelector("button").addEventListener("click", () => {
+        dialog.close();
+        showSection(0);
+        document.querySelector('[name="person.preferredName"]').focus();
+      });
+      dialogContent.replaceChildren(emptyState);
+      dialog.showModal();
+      return;
+    }
+
     const clone = document.getElementById("passportPreview").cloneNode(true);
     clone.removeAttribute("id");
-    document.getElementById("dialogContent").replaceChildren(clone);
+    dialogContent.replaceChildren(clone);
     dialog.showModal();
   }
 

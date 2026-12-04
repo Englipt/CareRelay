@@ -104,6 +104,86 @@ body { padding-bottom: 122px; }
 
 .editor-footer { margin-bottom: 0; }
 
+/* The care pass is a focused object, not a print-preview window. */
+#emergencyDialog {
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(100vh - 28px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 30px;
+  background: rgba(242, 248, 252, .94);
+  box-shadow: 0 34px 100px rgba(0, 9, 29, .62);
+}
+
+#emergencyDialog::backdrop {
+  background: rgba(4, 12, 27, .7);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.card-dialog-heading,
+.card-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+}
+
+.card-dialog-heading { border-bottom: 1px solid rgba(29, 59, 96, .12); }
+.card-dialog-heading .eyebrow { margin-bottom: 3px; }
+.card-dialog-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+.card-dialog-close {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(24, 53, 89, .08);
+  color: #142a47;
+  font: 400 26px/1 system-ui, sans-serif;
+}
+.card-dialog-close:hover { background: rgba(24, 53, 89, .15); }
+
+#dialogContent { padding: 14px 14px 0; }
+#dialogContent .passport {
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 14px 40px rgba(24, 52, 86, .16);
+}
+#dialogContent .passport-header { min-height: 88px; }
+#dialogContent .passport > h2 { font-size: 30px; }
+
+.card-dialog-footer {
+  color: #66778d;
+  font-size: 12px;
+}
+.card-dialog-footer .button { min-height: 42px; }
+
+#emergencyDialog.is-empty { width: min(480px, calc(100vw - 28px)); }
+#emergencyDialog.is-empty .card-dialog-footer { display: none; }
+#emergencyDialog.is-empty #dialogContent { padding: 0; }
+.card-empty-state {
+  padding: 42px 34px 38px;
+  text-align: center;
+}
+.card-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 22px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #1d72dc, #194a9b);
+  color: white;
+  box-shadow: 0 12px 30px rgba(26, 91, 178, .3);
+  font-weight: 900;
+}
+.card-empty-state h3 { margin: 6px 0 10px; font-size: 27px; letter-spacing: -.035em; }
+.card-empty-state > p:not(.eyebrow) { margin: 0 auto 24px; max-width: 360px; color: #5b6b80; line-height: 1.55; }
+
 @media (max-width: 760px) {
   body { padding-bottom: 104px; }
   .topbar {
@@ -155,6 +235,14 @@ body { padding-bottom: 122px; }
   }
   .nav-item span { width: 27px; height: 27px; }
   .persistent-safety-note { font-size: 13px; }
+  #emergencyDialog { width: calc(100vw - 20px); max-height: calc(100vh - 20px); border-radius: 24px; }
+  .card-dialog-heading { padding: 14px 15px; }
+  .card-dialog-heading h2 { font-size: 15px; }
+  #dialogContent { padding: 9px 9px 0; }
+  .card-dialog-footer { padding: 14px 15px; }
+  .card-dialog-footer span { display: none; }
+  .card-dialog-footer .button { width: 100%; }
+  .card-empty-state { padding: 34px 22px 32px; }
 }
 
 @media (max-width: 430px) {
@@ -167,5 +255,8 @@ body { padding-bottom: 122px; }
 @media print {
   body { padding-bottom: 0; }
   .sidebar { display: none; }
+  .card-dialog-heading,
+  .card-dialog-footer { display: none !important; }
+  #dialogContent { padding: 0; }
 }
 
