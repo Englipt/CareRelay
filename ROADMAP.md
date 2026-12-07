@@ -23,9 +23,14 @@ CareRelay is developed in small, reviewable releases. Priorities are shaped by a
 
 - Automated browser tests for editing, import/export, printing, and offline reload
 - Compatibility documentation and reusable conformance fixtures
-- Multiple named sharing presets for different support situations
 - Translation architecture and community-reviewed language packs
 - Co-design feedback from disabled people, AAC users, families, and support workers
+
+## v0.4 — situation-based handovers
+
+- Named sharing presets for everyday support, safety handovers, and full profiles
+- Explicit section review before each local sharing-copy download
+- Situation-specific filenames that remain understandable outside CareRelay
 
 ## Boundaries
 

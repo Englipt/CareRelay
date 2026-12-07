@@ -3,7 +3,7 @@
 
   const {
     CURRENT_VERSION, profileFields, emptyProfile, mergeProfile, validateProfile,
-    dateOnly, getReviewState, formatDate, buildShareDocument
+    SHARE_PRESETS, getSharePreset, dateOnly, getReviewState, formatDate, buildShareDocument
   } = window.CareRelayProfile;
   const STORAGE_KEY = "carerelay.profile.v0.1";
   const sections = ["person", "communication", "support", "safety", "sharing"];
@@ -23,6 +23,7 @@
   const dataDialog = document.getElementById("dataDialog");
   const shareDialog = document.getElementById("shareDialog");
   const dataMessage = document.getElementById("dataMessage");
+  let activeSharePreset = "everyday";
   let currentSection = 0;
   let saveTimer;
   let offlineReady = false;
@@ -273,7 +274,34 @@
   function openShareOptions() {
     const state = getReviewState(profile);
     if (state.key === "missing" || state.key === "overdue") showToast("Review the profile before sharing if possible");
+    applySharePreset(activeSharePreset === "custom" ? "everyday" : activeSharePreset);
     shareDialog.showModal();
+  }
+
+  function applySharePreset(key) {
+    const preset = getSharePreset(key);
+    if (!preset) return;
+    const selected = new Set(preset.sections);
+    shareDialog.querySelectorAll('.share-options input[type="checkbox"]').forEach((input) => {
+      input.checked = selected.has(input.value);
+    });
+    activeSharePreset = key;
+    updateSharePresetState();
+  }
+
+  function updateSharePresetState() {
+    shareDialog.querySelectorAll("[data-share-preset]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.sharePreset === activeSharePreset));
+    });
+    const count = shareDialog.querySelectorAll('.share-options input[type="checkbox"]:checked').length;
+    const preset = SHARE_PRESETS[activeSharePreset];
+    const summary = document.getElementById("sharePresetSummary");
+    summary.textContent = preset
+      ? `${preset.label} · ${preset.description}`
+      : `Custom selection · ${count} section${count === 1 ? "" : "s"}`;
+    document.getElementById("downloadShareCopy").textContent = preset
+      ? `Download ${preset.label.toLowerCase()} copy`
+      : "Download custom copy";
   }
 
   function downloadShareCopy() {
@@ -287,7 +315,8 @@
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `carerelay-share-${safeName || "profile"}.html`;
+    const presetLabel = SHARE_PRESETS[activeSharePreset]?.fileLabel || "custom";
+    link.download = `carerelay-${presetLabel}-${safeName || "profile"}.html`;
     link.click();
     URL.revokeObjectURL(link.href);
     shareDialog.close();
@@ -361,6 +390,14 @@
   document.getElementById("viewCardButton").addEventListener("click", openEmergency);
   document.getElementById("markReviewedButton").addEventListener("click", markReviewed);
   document.getElementById("createShareCopy").addEventListener("click", openShareOptions);
+  shareDialog.querySelector(".share-presets").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-share-preset]");
+    if (button) applySharePreset(button.dataset.sharePreset);
+  });
+  shareDialog.querySelector(".share-options").addEventListener("change", () => {
+    activeSharePreset = "custom";
+    updateSharePresetState();
+  });
   document.getElementById("printButton").addEventListener("click", () => window.print());
   document.getElementById("dialogPrint").addEventListener("click", () => window.print());
   document.getElementById("closeDialog").addEventListener("click", () => dialog.close());

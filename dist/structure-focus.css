@@ -184,6 +184,34 @@ body { padding-bottom: 122px; }
 .card-empty-state h3 { margin: 6px 0 10px; font-size: 27px; letter-spacing: -.035em; }
 .card-empty-state > p:not(.eyebrow) { margin: 0 auto 24px; max-width: 360px; color: #5b6b80; line-height: 1.55; }
 
+.share-preset-picker { margin: 0 0 24px; }
+.share-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 9px;
+}
+.share-presets button {
+  min-height: 104px;
+  padding: 14px;
+  border: 1px solid rgba(24, 53, 89, .14);
+  border-radius: 17px;
+  background: rgba(255,255,255,.52);
+  color: #172d4a;
+  text-align: left;
+}
+.share-presets button:hover { background: rgba(230, 240, 252, .9); }
+.share-presets button[aria-pressed="true"] {
+  border-color: #2471df;
+  background: #e7f0ff;
+  box-shadow: inset 0 0 0 1px #2471df;
+}
+.share-presets strong,
+.share-presets span { display: block; }
+.share-presets strong { font-size: 15px; line-height: 1.2; }
+.share-presets span { margin-top: 7px; color: #63748a; font-size: 12px; line-height: 1.35; }
+.share-preset-summary { margin: 12px 2px 0; color: #52657d; font-size: 13px; line-height: 1.45; }
+
 @media (max-width: 760px) {
   body { padding-bottom: 104px; }
   .topbar {
@@ -243,6 +271,8 @@ body { padding-bottom: 122px; }
   .card-dialog-footer span { display: none; }
   .card-dialog-footer .button { width: 100%; }
   .card-empty-state { padding: 34px 22px 32px; }
+  .share-presets { grid-template-columns: 1fr; }
+  .share-presets button { min-height: 0; }
 }
 
 @media (max-width: 430px) {

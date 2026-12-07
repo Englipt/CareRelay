@@ -14,6 +14,32 @@
     sharing: { owner: 240, reviewDate: 10, lastReviewedAt: 10, consentNote: 1000 }
   };
 
+  const SHARE_PRESETS = Object.freeze({
+    everyday: Object.freeze({
+      label: "Everyday support",
+      fileLabel: "everyday-support",
+      description: "How I communicate, what my signals mean, and what helps.",
+      sections: Object.freeze(["about", "communication", "signals", "support"])
+    }),
+    safety: Object.freeze({
+      label: "Safety handover",
+      fileLabel: "safety-handover",
+      description: "Communication, safety details, and the primary contact.",
+      sections: Object.freeze(["communication", "signals", "safety", "contact"])
+    }),
+    full: Object.freeze({
+      label: "Full support profile",
+      fileLabel: "full-support-profile",
+      description: "Every available section, including safety and contact details.",
+      sections: Object.freeze(["about", "communication", "signals", "support", "safety", "contact"])
+    })
+  });
+
+  function getSharePreset(key) {
+    const preset = SHARE_PRESETS[key];
+    return preset ? { ...preset, sections: [...preset.sections] } : null;
+  }
+
   function emptyProfile(now = new Date()) {
     return {
       format: "carerelay-profile",
@@ -134,6 +160,6 @@
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} — CareRelay sharing copy</title><style>:root{font:18px/1.5 Arial,sans-serif;color:#151515;background:#e8e8e2}*{box-sizing:border-box}body{margin:0;padding:24px}.card{max-width:760px;margin:auto;background:#fffef9;border:2px solid #151515}.head{padding:18px 22px;background:#2248d8;color:#fff}.head p{margin:0;text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;font-weight:700}.head h1{margin:.25rem 0 0;font-size:2.2rem;line-height:1.05}.notice{padding:14px 22px;background:#eef0f7;border-bottom:1px solid #151515;font-size:.85rem}section{padding:20px 22px;border-bottom:1px solid #151515}h2{margin:0 0 8px;color:#2248d8;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}p{margin:0;white-space:pre-line}.alert{background:#fff0e8}.alert h2{color:#a63e19}.signals{display:grid;grid-template-columns:1fr 1fr;gap:20px}.signals strong{color:#2248d8}footer{padding:16px 22px;font-size:.8rem;color:#555}@media(max-width:520px){body{padding:0}.card{border-width:0}.signals{grid-template-columns:1fr}}@media print{body{padding:0;background:#fff}.card{max-width:none}}</style></head><body><main class="card"><header class="head"><p>Selected support information</p><h1>${name}</h1></header><div class="notice">This is a user-selected sharing copy, not a medical record. Check that it is current before relying on it.</div>${body || '<section><p>No information was selected.</p></section>'}<footer>${escapeHtml(review)} · Sharing copy created ${escapeHtml(created)} · CareRelay</footer></main></body></html>`;
   }
 
-  return { CURRENT_VERSION, profileFields, emptyProfile, migrateProfile, mergeProfile, validateProfile, dateOnly, getReviewState, formatDate, escapeHtml, buildShareDocument };
+  return { CURRENT_VERSION, profileFields, SHARE_PRESETS, getSharePreset, emptyProfile, migrateProfile, mergeProfile, validateProfile, dateOnly, getReviewState, formatDate, escapeHtml, buildShareDocument };
 });
 

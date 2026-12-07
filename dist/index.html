@@ -172,6 +172,15 @@
       <button class="icon-button" id="closeShareDialog" type="button" aria-label="Close sharing options">Close</button>
     </div>
     <p class="data-intro">CareRelay will create a standalone HTML file on this device. It is not uploaded anywhere. Review the file before giving it to someone else.</p>
+    <section class="share-preset-picker" aria-labelledby="sharePresetLabel">
+      <p class="eyebrow" id="sharePresetLabel">Start with a situation</p>
+      <div class="share-presets" role="group" aria-label="Sharing presets">
+        <button type="button" data-share-preset="everyday" aria-pressed="true"><strong>Everyday support</strong><span>Communication and what helps</span></button>
+        <button type="button" data-share-preset="safety" aria-pressed="false"><strong>Safety handover</strong><span>Safety plan and contact</span></button>
+        <button type="button" data-share-preset="full" aria-pressed="false"><strong>Full profile</strong><span>Every available section</span></button>
+      </div>
+      <p class="share-preset-summary" id="sharePresetSummary">Everyday support · How I communicate, what my signals mean, and what helps.</p>
+    </section>
     <fieldset class="share-options">
       <legend>Sections in the sharing copy</legend>
       <label><input type="checkbox" value="about" checked><span><strong>About me</strong><small>Introduction and what matters</small></span></label>
@@ -182,7 +191,7 @@
       <label><input type="checkbox" value="contact"><span><strong>Primary contact</strong><small>May contain personal contact information</small></span></label>
     </fieldset>
     <div class="sharing-warning"><strong>Share deliberately.</strong> The downloaded file may contain sensitive information. CareRelay cannot revoke a copy after you send it.</div>
-    <div class="share-actions"><button class="button ghost" id="cancelShareCopy" type="button">Cancel</button><button class="button primary" id="downloadShareCopy" type="button">Download selected copy</button></div>
+    <div class="share-actions"><button class="button ghost" id="cancelShareCopy" type="button">Cancel</button><button class="button primary" id="downloadShareCopy" type="button">Download everyday support copy</button></div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

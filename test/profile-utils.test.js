@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const {
-  CURRENT_VERSION, emptyProfile, migrateProfile, validateProfile,
+  CURRENT_VERSION, SHARE_PRESETS, getSharePreset, emptyProfile, migrateProfile, validateProfile,
   getReviewState, buildShareDocument
 } = require("../dist/profile-utils.js");
 
@@ -70,6 +70,14 @@ test("creates a redacted sharing copy containing only selected sections", () => 
   assert(html.includes("Maya &lt;demo&gt;"));
   assert.equal(html.includes("Sensitive detail"), false);
   assert.equal(html.includes("Private contact"), false);
+});
+
+test("provides bounded sharing presets without mutating their definitions", () => {
+  const safety = getSharePreset("safety");
+  assert.deepEqual(safety.sections, ["communication", "signals", "safety", "contact"]);
+  safety.sections.push("about");
+  assert.deepEqual(SHARE_PRESETS.safety.sections, ["communication", "signals", "safety", "contact"]);
+  assert.equal(getSharePreset("unknown"), null);
 });
 
 process.stdout.write("All CareRelay profile tests passed.\n");

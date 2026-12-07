@@ -34,6 +34,7 @@ CareRelay is designed to preserve the person's voice and agency. A profile descr
 - migrates supported older profiles to the current version without discarding content;
 - tracks when the profile was reviewed and warns when the next review is due;
 - creates a user-selected, standalone sharing copy without uploading profile data;
+- offers named sharing presets for everyday support, safety handovers, and full profiles;
 - supports printing, local backup, and explicit permanent deletion;
 - includes a fictional demo profile so the public app contains no real care data.
 
@@ -100,7 +101,7 @@ Please do not include real personal, medical, or contact information in issues, 
 
 ## Status
 
-Public v0.3 MVP. Do not rely on CareRelay as the only source of emergency or clinical information. Offline availability depends on completing one successful online load on each device. See [ROADMAP.md](ROADMAP.md) for the next milestones.
+Public v0.4 MVP. Do not rely on CareRelay as the only source of emergency or clinical information. Offline availability depends on completing one successful online load on each device. See [ROADMAP.md](ROADMAP.md) for the next milestones.
 
 ## License
 
