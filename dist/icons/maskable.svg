@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CareRelay">
-  <rect width="512" height="512" fill="#18392f"/>
+  <rect width="512" height="512" fill="#2a1d18"/>
   <path d="M126 256c0-78 53-138 132-138 53 0 91 23 114 60l-58 35c-12-19-30-31-56-31-42 0-68 31-68 74s26 74 68 74c26 0 44-12 56-31l58 35c-23 37-61 60-114 60-79 0-132-60-132-138Z" fill="#fff"/>
-  <circle cx="368" cy="256" r="34" fill="#7bc7a9"/>
+  <circle cx="368" cy="256" r="34" fill="#e84b3c"/>
 </svg>
